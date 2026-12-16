@@ -39,6 +39,19 @@ $lead = [
   'investimento' => txt($d['investimento']['rotulo'] ?? '', 40),
   'consentimento'=> !empty($d['consentimento']['aceito']),
 ];
+/* página /corretoras: formulário curto (corretora, o que vende, tamanho do time).
+   Vai para a MESMA planilha: os dados entram nas colunas "Precisa de", "Prioridade"
+   e "Investimento mensal", e a coluna "Página" mostra /corretoras/. */
+$lead['formulario'] = (($d['formulario'] ?? '') === 'corretoras') ? 'corretoras' : 'site';
+if ($lead['formulario'] === 'corretoras') {
+  $co = (array)($d['corretora'] ?? []);
+  $lead['corretora'] = txt($co['nome'] ?? '', 120);
+  $lead['segmento']  = txt($co['segmento']['rotulo'] ?? '', 40);
+  $lead['time']      = txt($co['time']['rotulo'] ?? '', 40);
+  $lead['necessidades'] = trim('Corretoras · ' . $lead['segmento'] . ' · ' . $lead['corretora'], ' ·');
+  $lead['prioridade']   = $lead['time'] !== '' ? 'Time de vendas: ' . $lead['time'] : '';
+  $lead['investimento'] = 'Não perguntado (página de corretoras)';
+}
 $o = (array)($d['origem'] ?? []);
 foreach (['page_url','landing_page','referrer','utm_source','utm_medium','utm_campaign','utm_term','utm_content','gclid','fbclid'] as $k) $lead[$k] = txt($o[$k] ?? '', 300);
 
@@ -49,7 +62,11 @@ if ($m = na_validar_nome($lead['nome'])) $erros['nome'] = $m;
 if ($mt) $erros['telefone'] = $mt;
 if ($m = na_validar_email($lead['email'], (bool)($cfg['verificar_mx'] ?? true))) $erros['email'] = $m;
 if (!$lead['consentimento']) $erros['consentimento'] = 'Precisamos da sua autorização para entrar em contato.';
-if ($lead['necessidades'] === '' || $lead['prioridade'] === '' || $lead['investimento'] === '') $erros['geral'] = 'Responda todas as etapas.';
+if ($lead['formulario'] === 'corretoras') {
+  if (mb_strlen($lead['corretora']) < 2) $erros['corretora'] = 'Informe o nome da corretora.';
+  if ($lead['segmento'] === '') $erros['segmento'] = 'Escolha o que você vende.';
+  if ($lead['time'] === '') $erros['time'] = 'Escolha o tamanho do time.';
+} elseif ($lead['necessidades'] === '' || $lead['prioridade'] === '' || $lead['investimento'] === '') $erros['geral'] = 'Responda todas as etapas.';
 if ($erros) na_json(422, ['ok' => false, 'erros' => $erros]);
 $lead['telefone_e164'] = $e164;
 $lead['whatsapp_link'] = 'https://wa.me/' . ltrim($e164, '+');
@@ -63,17 +80,23 @@ if (in_array($lead['id'], $ids, true)) na_json(200, ['ok' => true, 'repetido' =>
 /* ---------- 1) e-mail ---------- */
 function enviar_email(array $cfg, array $l): bool {
   $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+  $corretoras = ($l['formulario'] ?? '') === 'corretoras';
   $linhas = [
     'Nome' => $l['nome'], 'WhatsApp' => $l['telefone'] . ' (' . $l['telefone_e164'] . ')', 'E-mail' => $l['email'],
-    'Precisa de' => $l['necessidades'], 'Prioridade' => $l['prioridade'], 'Investimento mensal' => $l['investimento'],
+  ];
+  $linhas += $corretoras
+    ? ['Corretora' => $l['corretora'], 'Vende' => $l['segmento'], 'Time de vendas' => $l['time']]
+    : ['Precisa de' => $l['necessidades'], 'Prioridade' => $l['prioridade'], 'Investimento mensal' => $l['investimento']];
+  $linhas += [
     'Página' => $l['page_url'], 'Origem (UTM)' => trim($l['utm_source'] . ' / ' . $l['utm_medium'] . ' / ' . $l['utm_campaign'], ' /'),
     'Veio de' => $l['referrer'], 'Recebido em' => $l['data'], 'ID' => $l['id'],
   ];
+  $tituloEmail = $corretoras ? 'Novo lead pela página de corretoras' : 'Novo lead pelo site';
   $tabela = '';
   foreach ($linhas as $k => $v) if ($v !== '') $tabela .= '<tr><td style="padding:8px 14px;color:#5b6b6e;white-space:nowrap;vertical-align:top">' . $h($k) . '</td><td style="padding:8px 14px;color:#0a0a0a;font-weight:600">' . $h($v) . '</td></tr>';
   $html = '<div style="font-family:Arial,sans-serif;background:#e7f5f7;padding:24px">'
     . '<div style="max-width:560px;margin:auto;background:#fff;border-radius:12px;overflow:hidden">'
-    . '<div style="background:#074049;color:#fff;padding:18px 20px;font-size:18px;font-weight:700">Novo lead pelo site</div>'
+    . '<div style="background:#074049;color:#fff;padding:18px 20px;font-size:18px;font-weight:700">' . $h($tituloEmail) . '</div>'
     . '<table style="width:100%;border-collapse:collapse;font-size:14px">' . $tabela . '</table>'
     . '<div style="padding:18px 20px"><a href="' . $h($l['whatsapp_link']) . '" style="background:#1098AD;color:#0a0a0a;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;display:inline-block">Chamar no WhatsApp</a></div>'
     . '</div></div>';
@@ -95,7 +118,9 @@ function enviar_email(array $cfg, array $l): bool {
     $m->setFrom($cfg['smtp_usuario'] ?: 'site@newarrays.com', $cfg['remetente_nome'] ?? 'Site New Arrays');
     foreach ((array)($cfg['destino'] ?? []) as $dest) $m->addAddress($dest);
     $m->addReplyTo($l['email'], $l['nome']); // "Responder" já vai para o lead
-    $m->Subject = 'Novo lead: ' . $l['nome'] . ' · ' . $l['necessidades'];
+    $m->Subject = $corretoras
+      ? 'Novo lead (corretoras): ' . $l['nome'] . ' · ' . $l['corretora'] . ' · ' . $l['segmento']
+      : 'Novo lead: ' . $l['nome'] . ' · ' . $l['necessidades'];
     $m->isHTML(true);
     $m->Body = $html;
     $m->AltBody = $texto;
