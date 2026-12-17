@@ -1209,6 +1209,8 @@ input, select, textarea { font: inherit; }
 }
 .perguntas__lista details[open] summary::after { transform: rotate(-135deg) translate(-3px, -3px); }
 .perguntas__lista summary:hover { color: var(--blue-200); }
+/* celular: a seta da pergunta não fica escondida atrás dos botões flutuantes (dock) */
+@media (max-width: 639px) { .perguntas__lista summary { padding-right: 56px; } }
 .perguntas__lista details p { padding: 0 40px 24px 0; color: var(--tinta-suave); max-width: 64ch; }
 
 .final {
@@ -1322,7 +1324,7 @@ input, select, textarea { font: inherit; }
 /* =========================================================
    Páginas simples (404, política de privacidade)
    ========================================================= */
-.pagina-simples { min-height: 100dvh; padding-block: 48px 96px; display: flex; align-items: center; }
+.pagina-simples { overflow-x: clip; min-height: 100dvh; padding-block: 48px 96px; display: flex; align-items: center; }
 .pagina-simples--texto { align-items: flex-start; }
 .pagina-simples__codigo { margin-top: 64px; font-weight: 900; font-size: clamp(4rem, 2rem + 8vw, 9rem); line-height: 1; letter-spacing: -0.05em; color: var(--blue-400); }
 .pagina-simples__titulo { margin-top: 24px; font-size: clamp(2rem, 1.2rem + 2.8vw, 3.5rem); line-height: 1.05; font-weight: 900; letter-spacing: -0.03em; max-width: 20ch; }
@@ -1414,6 +1416,7 @@ input, select, textarea { font: inherit; }
 .btn-wrap-colchete { position: relative; }
 .btn--grande { overflow: visible; }
 .btn--grande::before { display: none; }
+.btn--grande { position: relative; } /* os colchetes do hover (::after) se medem pelo botão, não pela página */
 .btn--grande::after {
   content: "";
   position: absolute; inset: -7px -12px;
@@ -1678,7 +1681,7 @@ input, select, textarea { font: inherit; }
   color: var(--bw-100);
   transition: opacity 0.4s ease, outline-color 0.4s ease, background-color 0.4s ease, color 0.4s ease, transform 0.5s var(--ease-out);
 }
-.fluxo__no small { font-size: 0.75em; font-weight: 500; color: var(--bw-200); }
+.fluxo__no small { font-size: max(0.75em, 11px); font-weight: 500; color: var(--bw-200); }
 .fluxo__no.clicavel { cursor: pointer; }
 .fluxo__no.clicavel:hover { outline-color: var(--blue-400); transform: translateX(3px); }
 .fluxo__no--fim { background: var(--blue-500); color: var(--bw-900); outline: 0; }
@@ -2490,7 +2493,7 @@ a.peca:hover video, a.peca:hover .peca__galeria img { transform: scale(1.03); }
 .reel__ig {
   justify-self: start;
   display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 6px;
+  margin-top: -4px; padding-block: 12px; /* alvo de toque de 44px sem mudar o desenho */
   color: var(--blue-300); font-size: 0.875rem; font-weight: 600;
   text-decoration: underline; text-decoration-color: rgb(64 173 189 / 0.4); text-underline-offset: 3px;
 }
@@ -2949,3 +2952,24 @@ a.peca:hover video, a.peca:hover .peca__galeria img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) { .cookies { transition: opacity 0.2s ease; transform: none; } }
 /* com o aviso aberto, o convite do som (que fica logo acima) não disputa espaço */
 body:has(.cookies--on) .dock--convite .dock__som .dock__rotulo { opacity: 0; }
+
+/* =========================================================
+   CELULAR DEITADO (altura baixa, paisagem)
+   Pouca altura: as cenas presas ganham uma composição lado a lado
+   e os cartões mostram só o essencial, sem cortar nada.
+   ========================================================= */
+@media (max-height: 520px) and (orientation: landscape) {
+  /* Três frentes: o cartão mostra título, frase-chave e o botão (a lista detalhada fica para telas maiores) */
+  .servico .servico__itens { display: none; }
+  .servico > p:not(.servico__lead) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Conteúdo que gera resultado: texto à esquerda, Reel à direita, ocupando a altura toda */
+  .reels-pilha .resultados > .secao__in {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+    column-gap: 28px; align-content: stretch;
+  }
+  .reels-pilha .resultados__titulo { grid-column: 1; grid-row: 2; align-self: end; }
+  .reels-pilha .resultados__intro { grid-column: 1; grid-row: 3; align-self: start; }
+  .reels-pilha .reels { grid-column: 2; grid-row: 1 / 4; margin: 0; height: 100%; }
+  .reels-pilha .reel__legenda { margin-top: 6px; max-width: calc(100% - 40px); }
+  .reels-pilha .reel__legenda > span { display: none; }
+}

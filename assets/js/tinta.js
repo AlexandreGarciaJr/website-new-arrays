@@ -29,7 +29,9 @@
   var abertura = document.querySelector(".abertura");
   window.NA_tinta = {
     scroll: function () {},
-    brilho: function (v) { estado.brilhoAlvo = v; }
+    brilho: function (v) { estado.brilhoAlvo = v; },
+    // uma cena presa pode comandar a dispersão (0 a 1); null devolve o controle à rolagem
+    dispersao: function (v) { estado.dispExterno = v; }
   };
   document.addEventListener("na:form", function (e) { estado.form = e.detail.aberto; });
 
@@ -339,6 +341,7 @@
     // fora dela (celular, tablet), segue a saída do Hero da tela.
     function alvoDisp() {
       if (estado.form) return 0;
+      if (estado.dispExterno != null) return Math.max(0, Math.min(1, estado.dispExterno));
       var h = window.innerHeight, p;
       if (abertura && document.documentElement.classList.contains("cena-abertura")) {
         var r = abertura.getBoundingClientRect();

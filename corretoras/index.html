@@ -28,8 +28,8 @@
 <link rel="manifest" href="../site.webmanifest">
 
 <link rel="preload" href="../assets/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=20261216">
-<link rel="stylesheet" href="../assets/css/corretoras.css?v=20261216">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261218">
+<link rel="stylesheet" href="../assets/css/corretoras.css?v=20261218">
 <script>document.documentElement.classList.add("js")</script>
 <noscript><style>[data-co]{opacity:1!important;transform:none!important}</style></noscript>
 
@@ -142,12 +142,14 @@
 }
 </script>
 
-<script src="../assets/js/vendor/lenis.min.js?v=20261216" defer></script>
-<script src="../assets/js/suave.js?v=20261216" defer></script>
-<script src="../assets/js/validacao.js?v=20261216" defer></script>
-<script src="../assets/js/tinta.js?v=20261216" defer></script>
-<script src="../assets/js/corretoras.js?v=20261216" defer></script>
-<script src="../assets/js/rastreio.js?v=20261216" data-raiz="../" defer></script>
+<script src="../assets/js/vendor/lenis.min.js?v=20261218" defer></script>
+<script src="../assets/js/vendor/gsap.min.js?v=20261218" defer></script>
+<script src="../assets/js/vendor/ScrollTrigger.min.js?v=20261218" defer></script>
+<script src="../assets/js/suave.js?v=20261218" defer></script>
+<script src="../assets/js/validacao.js?v=20261218" defer></script>
+<script src="../assets/js/tinta.js?v=20261218" defer></script>
+<script src="../assets/js/corretoras.js?v=20261218" defer></script>
+<script src="../assets/js/rastreio.js?v=20261218" data-raiz="../" defer></script>
 </head>
 <body class="pg-corretoras">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -186,13 +188,14 @@
         <li><a href="#problema">O problema</a></li>
         <li><a href="#solucao">Como resolvemos</a></li>
         <li><a href="#casos">Casos</a></li>
+        <li><a href="#como">Como começamos</a></li>
         <li><a href="#perguntas">Perguntas</a></li>
       </ul>
     </nav>
     <a class="topo__insta" href="https://www.instagram.com/newarrays/" target="_blank" rel="noopener" data-ig-pos="header" aria-label="Instagram da New Arrays (abre em nova aba)" title="@newarrays no Instagram">
       <svg aria-hidden="true"><use href="#i-instagram"/></svg>
     </a>
-    <a class="btn btn--primario btn--compacto topo__cta" href="#formulario" data-cta-pos="header">Falar com um especialista</a>
+    <button class="btn btn--primario btn--compacto topo__cta" type="button" data-abrir-form data-cta-pos="header">Falar com um especialista</button>
     <button class="topo__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
       <svg aria-hidden="true"><use href="#i-menu"/></svg>
     </button>
@@ -201,234 +204,185 @@
 
 <main id="conteudo">
 
-<!-- ============ HERO: promessa + formulário visível (sem pop-up) ============ -->
-<section class="hero co-hero" id="inicio" aria-labelledby="co-titulo">
-  <div class="co-hero__grade">
-    <div class="co-hero__texto">
-      <p class="co-rotulo co-entra">New Arrays <span aria-hidden="true">|</span> Corretoras de consórcio e seguros</p>
-      <h1 id="co-titulo" class="co-hero__titulo" data-palavras>Venda consórcio e seguro todo mês. <em>Não só nos meses bons.</em></h1>
-      <p class="co-hero__sub co-entra">Juntamos <strong>tráfego pago</strong> e <strong>processo comercial</strong> para o seu time de vendas receber contatos todos os meses e saber o que fazer com cada um, do primeiro “oi” ao fechamento.</p>
-      <ul class="co-hero__pontos co-entra">
-        <li><svg aria-hidden="true"><use href="#i-target"/></svg>Anúncios para quem procura consórcio ou seguro</li>
-        <li><svg aria-hidden="true"><use href="#i-chart"/></svg>Cada contato no CRM, com roteiro de atendimento</li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg>Acompanhamento do funil até a venda</li>
-      </ul>
-      <a class="co-hero__ver co-entra" href="#problema">Entenda o método <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+<!-- =========================================================
+     CENA 1 · ABERTURA (tela presa no computador e no celular)
+     O hero se desfaz: as letras se espalham com a fumaça, e os colchetes
+     com as informações viajam até virar a moldura do gráfico do problema.
+     Sem JS ou com movimento reduzido, as duas partes ficam uma embaixo da outra.
+     ========================================================= -->
+<section class="co-cena co-abertura hero" id="inicio" aria-labelledby="co-titulo" data-cena="abertura">
+  <div class="co-palco">
+
+    <div class="co-camada co-hero" data-camada="hero">
+      <div class="co-hero__grade">
+        <div class="co-hero__texto">
+          <p class="co-rotulo co-entra">New Arrays <span aria-hidden="true">|</span> Corretoras de consórcio e seguros</p>
+          <h1 id="co-titulo" class="co-hero__titulo" data-letras>Venda consórcio e seguro todo mês. <em>Não só nos meses bons.</em></h1>
+          <p class="co-hero__sub co-entra">Juntamos <strong>tráfego pago</strong> e <strong>processo comercial</strong> para o seu time de vendas receber contatos todos os meses e saber o que fazer com cada um, do primeiro “oi” ao fechamento.</p>
+          <a class="co-hero__ver co-entra" href="#problema">Role para entender <svg aria-hidden="true"><use href="#i-right"/></svg></a>
+        </div>
+
+        <!-- colchetes com as informações: o botão abre o formulário a partir daqui -->
+        <div class="co-colchete co-entra" data-colchete>
+          <span class="co-colchete__b co-colchete__b--e" aria-hidden="true"></span>
+          <span class="co-colchete__b co-colchete__b--d" aria-hidden="true"></span>
+          <div class="co-colchete__conteudo" data-colchete-conteudo>
+            <p class="co-colchete__selo"><span class="co-pulso" aria-hidden="true"></span>Diagnóstico para corretoras</p>
+            <ul class="co-colchete__lista">
+              <li><span class="co-colchete__n">01</span><span><strong>Atrair</strong> quem procura consórcio ou seguro</span></li>
+              <li><span class="co-colchete__n">02</span><span><strong>Conduzir</strong> cada contato no CRM, com roteiro</span></li>
+              <li><span class="co-colchete__n">03</span><span><strong>Fechar</strong> com o funil acompanhado de perto</span></li>
+            </ul>
+            <button class="btn btn--primario btn--grande co-colchete__cta" type="button" data-abrir-form data-cta-pos="hero">
+              <span>Falar com um especialista</span><svg aria-hidden="true"><use href="#i-right"/></svg>
+            </button>
+            <p class="co-colchete__nota">Menos de um minuto. Resposta pelo WhatsApp.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="co-form-wrap co-entra" id="formulario">
-      <form class="co-form" id="co-form" novalidate aria-labelledby="co-form-titulo">
-        <div class="co-form__topo">
-          <p class="co-form__selo"><span class="co-pulso" aria-hidden="true"></span>Resposta pelo WhatsApp</p>
-          <h2 id="co-form-titulo" class="co-form__titulo">Fale com um especialista</h2>
-          <p class="co-form__sub">Leva menos de um minuto. Entendemos sua corretora e mostramos o caminho para vender todo mês.</p>
+    <div class="co-camada co-problema" id="problema" data-camada="problema" aria-labelledby="co-problema-titulo">
+      <div class="co-problema__grade">
+        <div class="co-problema__textos">
+          <p class="co-eyebrow" id="co-problema-titulo">O problema</p>
+          <div class="co-passos">
+            <article class="co-passo" data-passo="0">
+              <h2 class="co-h2" data-letras>Um mês <span class="co-bom">bom</span>. Outro <span class="co-ruim">ruim</span>.</h2>
+              <p>As vendas sobem, depois caem. Fica difícil planejar meta, comissão e crescimento quando o resultado depende do mês.</p>
+            </article>
+            <article class="co-passo" data-passo="1">
+              <h2 class="co-h2" data-letras>E o próximo mês? <span class="co-ruim">Ninguém sabe.</span></h2>
+              <p>Sem processo comercial, toda projeção é um chute. Pode vir um mês ótimo, ou um mês parado.</p>
+            </article>
+            <article class="co-passo" data-passo="2">
+              <h2 class="co-h2" data-letras>Com processo, a linha <span class="co-bom">muda</span>.</h2>
+              <p>Quando os contatos chegam todo mês e o time sabe conduzir cada um, as vendas param de oscilar e passam a crescer com previsibilidade.</p>
+            </article>
+          </div>
         </div>
-
-        <div class="co-form__campos" data-campos>
-          <div class="campo">
-            <label for="c-nome">Nome e sobrenome</label>
-            <input id="c-nome" name="nome" type="text" autocomplete="name" required maxlength="120" aria-describedby="c-nome-erro">
-            <p class="campo__erro" id="c-nome-erro"></p>
+        <div class="co-grafico" aria-hidden="true">
+          <div class="co-painel" data-painel>
+            <div class="co-painel__topo"><span data-grafico-rotulo>Vendas · mês a mês</span><span class="co-painel__estado" data-grafico-estado>Oscilando</span></div>
+            <canvas class="co-grafico__canvas" width="640" height="420"></canvas>
           </div>
-          <div class="co-form__dupla">
-            <div class="campo">
-              <label for="c-tel">WhatsApp</label>
-              <input id="c-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(11) 99999-9999" aria-describedby="c-tel-erro">
-              <p class="campo__erro" id="c-tel-erro"></p>
-            </div>
-            <div class="campo">
-              <label for="c-email">E-mail</label>
-              <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="160" spellcheck="false" aria-describedby="c-email-erro c-email-sugestao">
-              <p class="campo__sugestao" id="c-email-sugestao" aria-live="polite" hidden>Você quis dizer <button type="button" data-sugestao></button>?</p>
-              <p class="campo__erro" id="c-email-erro"></p>
-            </div>
-          </div>
-          <div class="campo">
-            <label for="c-corretora">Nome da corretora</label>
-            <input id="c-corretora" name="corretora" type="text" autocomplete="organization" required maxlength="120" aria-describedby="c-corretora-erro">
-            <p class="campo__erro" id="c-corretora-erro"></p>
-          </div>
-
-          <fieldset class="co-chips" aria-describedby="c-segmento-erro">
-            <legend>O que você vende?</legend>
-            <div class="co-chips__opcoes">
-              <label class="co-chip"><input type="radio" name="segmento" value="consorcio" required><span>Consórcio</span></label>
-              <label class="co-chip"><input type="radio" name="segmento" value="seguros"><span>Seguros</span></label>
-              <label class="co-chip"><input type="radio" name="segmento" value="os_dois"><span>Os dois</span></label>
-            </div>
-            <p class="campo__erro" id="c-segmento-erro"></p>
-          </fieldset>
-
-          <fieldset class="co-chips" aria-describedby="c-time-erro">
-            <legend>Quantas pessoas vendem na corretora?</legend>
-            <div class="co-chips__opcoes co-chips__opcoes--4">
-              <label class="co-chip"><input type="radio" name="time" value="so_eu" required><span>Só eu</span></label>
-              <label class="co-chip"><input type="radio" name="time" value="2_5"><span>2 a 5</span></label>
-              <label class="co-chip"><input type="radio" name="time" value="6_15"><span>6 a 15</span></label>
-              <label class="co-chip"><input type="radio" name="time" value="16_mais"><span>16 ou mais</span></label>
-            </div>
-            <p class="campo__erro" id="c-time-erro"></p>
-          </fieldset>
-
-          <div class="campo-isca" aria-hidden="true">
-            <label for="c-site">Não preencha</label>
-            <input id="c-site" name="site" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <label class="co-consent">
-            <input type="checkbox" name="consentimento" id="c-consent" required aria-describedby="c-consent-erro">
-            <span>Autorizo a New Arrays a falar comigo sobre esta solicitação. <a href="../politica-de-privacidade/" target="_blank" rel="noopener">Política de privacidade</a></span>
-          </label>
-          <p class="campo__erro" id="c-consent-erro"></p>
-
-          <button class="btn btn--primario btn--grande co-form__enviar" type="submit" data-cta-pos="form">
-            <span>Falar com um especialista</span><svg aria-hidden="true"><use href="#i-right"/></svg>
-          </button>
-          <p class="co-form__aviso" data-aviso role="alert" hidden></p>
         </div>
-
-        <div class="co-form__ok" data-ok tabindex="-1" hidden>
-          <span class="co-form__ok-ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
-          <h3>Recebemos, <span data-primeiro-nome></span>!</h3>
-          <p>Um especialista da New Arrays vai chamar você no WhatsApp em breve. Se preferir adiantar, mande uma mensagem agora:</p>
-          <a class="btn btn--primario" data-wa-pos="form_sucesso" target="_blank" rel="noopener" href="https://wa.me/5511995572722"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><span>Chamar no WhatsApp</span></a>
-        </div>
-      </form>
+      </div>
     </div>
+
+    <!-- moldura de colchetes que viaja do hero até o gráfico -->
+    <div class="co-moldura" aria-hidden="true" data-moldura><span class="co-colchete__b co-colchete__b--e"></span><span class="co-colchete__b co-colchete__b--d"></span></div>
+    <div class="co-progresso" aria-hidden="true"><i data-progresso></i></div>
   </div>
 </section>
 
-<!-- ============ O PROBLEMA: gráfico em canvas guiado pela rolagem ============ -->
-<section class="co-problema" id="problema" aria-labelledby="co-problema-titulo">
-  <div class="secao__in co-problema__grade">
-    <div class="co-grafico" aria-hidden="true">
-      <div class="co-painel">
-        <div class="co-painel__topo"><span data-grafico-rotulo>Vendas · mês a mês</span><span class="co-painel__estado" data-grafico-estado>Oscilando</span></div>
-        <canvas class="co-grafico__canvas" width="640" height="420"></canvas>
-      </div>
-    </div>
-    <div class="co-problema__passos">
-      <p class="co-eyebrow" id="co-problema-titulo">O problema</p>
-      <article class="co-passo" data-passo="0">
-        <h2 class="co-h2">Um mês <span class="co-bom">bom</span>. Outro <span class="co-ruim">ruim</span>.</h2>
-        <p>As vendas sobem, depois caem. Fica difícil planejar meta, comissão e crescimento quando o resultado depende do mês.</p>
-      </article>
-      <article class="co-passo" data-passo="1">
-        <h2 class="co-h2">E o próximo mês? <span class="co-ruim">Ninguém sabe.</span></h2>
-        <p>Sem processo comercial, toda projeção é um chute. Pode vir um mês ótimo, ou um mês parado.</p>
-      </article>
-      <article class="co-passo" data-passo="2">
-        <h2 class="co-h2">Com processo, a linha <span class="co-bom">muda</span>.</h2>
-        <p>Quando os contatos chegam todo mês e o time sabe conduzir cada um, as vendas param de oscilar e passam a crescer com previsibilidade.</p>
-      </article>
-    </div>
-  </div>
-</section>
+<!-- =========================================================
+     CENA 2 · DA CAUSA À SOLUÇÃO (tela presa)
+     Os cartões caem no funil · o funil ganha processo · o processo pede
+     um time de vendas · o funil vira a linha Atrair → Conduzir → Fechar.
+     ========================================================= -->
+<section class="co-cena co-cadeia" id="causa" aria-label="Da causa à solução" data-cena="cadeia">
+  <div class="co-palco">
 
-<!-- ============ A CAUSA ============ -->
-<section class="secao co-causa" aria-labelledby="co-causa-titulo">
-  <div class="secao__in">
-    <p class="co-eyebrow" data-co>A causa</p>
-    <h2 id="co-causa-titulo" class="co-h2 co-h2--grande" data-co>Sem processo, <span class="co-ruim">sem previsibilidade.</span></h2>
-    <p class="co-lead" data-co>Hoje, a maioria das corretoras vende de três jeitos. Nenhum deles dá para planejar.</p>
-
-    <div class="co-cartoes">
-      <article class="co-cartao" data-co>
-        <span class="co-cartao__ico" aria-hidden="true"><svg><use href="#i-social"/></svg></span>
-        <h3>Indicação</h3>
-        <p>Depende de quem lembra de você. Quando as indicações param, as vendas param junto.</p>
-        <svg class="co-onda" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 14 L14 6 L24 18 L36 4 L48 16 L58 10 L70 20 L82 6 L94 15 L106 8 L118 18"/></svg>
-      </article>
-      <article class="co-cartao" data-co>
-        <span class="co-cartao__ico" aria-hidden="true"><svg><use href="#i-target"/></svg></span>
-        <h3>Cliente por acaso</h3>
-        <p>Aparece quando dá sorte. Não tem como saber quantos virão no mês que vem.</p>
-        <svg class="co-onda" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12 L16 12 L22 3 L30 20 L44 12 L60 12 L66 5 L72 19 L86 12 L104 12 L110 6 L118 14"/></svg>
-      </article>
-      <article class="co-cartao" data-co>
-        <span class="co-cartao__ico" aria-hidden="true"><svg><use href="#i-chart"/></svg></span>
-        <h3>Correr atrás todo dia</h3>
-        <p>O vendedor caça oportunidade em vez de atender quem já tem interesse. Cansa o time e não escala.</p>
-        <svg class="co-onda" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 18 L12 8 L20 16 L30 6 L38 18 L48 9 L56 17 L66 5 L76 16 L86 7 L96 18 L106 6 L118 15"/></svg>
-      </article>
-    </div>
-
-    <div class="co-funil" data-co>
-      <div class="co-funil__txt">
-        <h3 class="co-h3">E tráfego sem processo vira <span class="co-ruim">lead perdido</span>.</h3>
-        <p>Anunciar sem saber como responder, acompanhar e conduzir cada contato é pagar por leads que esfriam no WhatsApp. O anúncio traz a pessoa; é o processo que transforma em venda.</p>
-        <div class="co-alternar" role="group" aria-label="Comparar o funil">
-          <button type="button" class="co-alternar__bt" data-funil="sem" aria-pressed="true">Sem processo</button>
-          <button type="button" class="co-alternar__bt" data-funil="com" aria-pressed="false">Com processo</button>
+    <div class="co-camada co-causa" data-camada="causa" aria-labelledby="co-causa-titulo">
+      <div class="secao__in">
+        <p class="co-eyebrow">A causa</p>
+        <h2 id="co-causa-titulo" class="co-h2 co-h2--grande" data-letras>Sem processo, <span class="co-ruim">sem previsibilidade.</span></h2>
+        <p class="co-lead">Hoje, a maioria das corretoras vende de três jeitos. Nenhum deles dá para planejar.</p>
+        <div class="co-cartoes">
+          <article class="co-cartao" data-cartao>
+            <span class="co-cartao__ico" aria-hidden="true"><svg><use href="#i-social"/></svg></span>
+            <div><h3>Indicação</h3><p>Depende de quem lembra de você. Quando as indicações param, as vendas param junto.</p></div>
+            <svg class="co-onda" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 14 L14 6 L24 18 L36 4 L48 16 L58 10 L70 20 L82 6 L94 15 L106 8 L118 18"/></svg>
+          </article>
+          <article class="co-cartao" data-cartao>
+            <span class="co-cartao__ico" aria-hidden="true"><svg><use href="#i-target"/></svg></span>
+            <div><h3>Cliente por acaso</h3><p>Aparece quando dá sorte. Não tem como saber quantos virão no mês que vem.</p></div>
+            <svg class="co-onda" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 12 L16 12 L22 3 L30 20 L44 12 L60 12 L66 5 L72 19 L86 12 L104 12 L110 6 L118 14"/></svg>
+          </article>
+          <article class="co-cartao" data-cartao>
+            <span class="co-cartao__ico" aria-hidden="true"><svg><use href="#i-chart"/></svg></span>
+            <div><h3>Correr atrás todo dia</h3><p>O vendedor caça oportunidade em vez de atender quem já tem interesse.</p></div>
+            <svg class="co-onda" viewBox="0 0 120 24" aria-hidden="true"><path d="M2 18 L12 8 L20 16 L30 6 L38 18 L48 9 L56 17 L66 5 L76 16 L86 7 L96 18 L106 6 L118 15"/></svg>
+          </article>
         </div>
       </div>
-      <figure class="co-funil__fig">
-        <canvas class="co-funil__canvas" width="560" height="460" role="img" aria-label="Funil: leads de tráfego pago entram no topo. Sem processo, a maioria escapa pelo caminho; com processo, os leads chegam até a venda."></canvas>
-        <figcaption class="co-funil__rodape"><span class="co-tag">Tráfego pago</span><span class="co-tag co-tag--forte">Vendas</span></figcaption>
-      </figure>
     </div>
-  </div>
-</section>
 
-<!-- ============ PARA QUEM É ============ -->
-<section class="secao co-quem" aria-labelledby="co-quem-titulo">
-  <div class="secao__in co-quem__grade">
-    <div>
-      <p class="co-eyebrow" data-co>Para quem é</p>
-      <h2 id="co-quem-titulo" class="co-h2 co-h2--grande" data-co>Feito para corretoras com <span class="co-bom">time de vendas</span>.</h2>
-      <p class="co-lead" data-co>Nós trazemos os contatos e organizamos o processo. Quem fecha é o seu time. Por isso esse trabalho funciona para quem tem gente pronta para atender.</p>
-    </div>
-    <div class="co-listas">
-      <div class="co-lista co-lista--sim" data-co>
-        <h3>É para você se</h3>
-        <ul>
-          <li>Você vende consórcio, seguros ou os dois</li>
-          <li>Tem pelo menos uma pessoa para atender os contatos no mesmo dia</li>
-          <li>Quer parar de depender de indicação e de sorte</li>
-          <li>Quer bater meta todo mês, com números que dá para planejar</li>
-        </ul>
-      </div>
-      <div class="co-lista co-lista--nao" data-co>
-        <h3>Ainda não é o momento se</h3>
-        <ul>
-          <li>Ninguém consegue responder os leads no mesmo dia</li>
-          <li>Você procura só impulsionar posts, sem processo de vendas</li>
-        </ul>
+    <div class="co-camada co-funil" data-camada="funil" aria-labelledby="co-funil-titulo">
+      <div class="secao__in co-funil__grade">
+        <div class="co-funil__txt">
+          <p class="co-eyebrow">O que acontece com o anúncio</p>
+          <h2 id="co-funil-titulo" class="co-h2" data-letras>Tráfego sem processo vira <span class="co-ruim">lead perdido</span>.</h2>
+          <p>Anunciar sem saber como responder, acompanhar e conduzir cada contato é pagar por leads que esfriam no WhatsApp. O anúncio traz a pessoa; é o processo que transforma em venda.</p>
+          <p class="co-modos" aria-hidden="true"><span class="co-modo" data-modo="sem">Sem processo</span><span class="co-modo" data-modo="com">Com processo</span></p>
+        </div>
+        <figure class="co-funil__fig" data-funil-fig>
+          <canvas class="co-funil__canvas" width="560" height="460" role="img" aria-label="Funil: leads de tráfego pago entram no topo. Sem processo, a maioria escapa pelo caminho; com processo, os leads chegam até a venda."></canvas>
+          <figcaption class="co-funil__rodape"><span class="co-tag">Tráfego pago</span><span class="co-tag co-tag--forte">Vendas</span></figcaption>
+        </figure>
       </div>
     </div>
-  </div>
-</section>
 
-<!-- ============ A SOLUÇÃO: atrair, conduzir, fechar ============ -->
-<section class="secao co-solucao" id="solucao" aria-labelledby="co-solucao-titulo">
-  <div class="secao__in">
-    <p class="co-eyebrow" data-co>A solução</p>
-    <h2 id="co-solucao-titulo" class="co-h2 co-h2--grande" data-co>Tráfego <span class="co-mais">+</span> <span class="co-bom">processo comercial.</span></h2>
-    <p class="co-lead" data-co>Não é só anúncio. É a estrutura inteira, do clique ao contrato assinado.</p>
+    <div class="co-camada co-quem" data-camada="quem" aria-labelledby="co-quem-titulo">
+      <div class="secao__in co-quem__grade">
+        <div>
+          <p class="co-eyebrow">Para quem é</p>
+          <h2 id="co-quem-titulo" class="co-h2 co-h2--grande" data-letras>Processo precisa de gente: <span class="co-bom">time de vendas</span>.</h2>
+          <p class="co-lead">Nós trazemos os contatos e organizamos o processo. Quem fecha é o seu time. Por isso esse trabalho é para corretoras com gente pronta para atender.</p>
+        </div>
+        <div class="co-listas">
+          <div class="co-lista co-lista--sim">
+            <h3>É para você se</h3>
+            <ul>
+              <li>Você vende consórcio, seguros ou os dois</li>
+              <li>Tem pelo menos uma pessoa para atender os contatos no mesmo dia</li>
+              <li>Quer parar de depender de indicação e de sorte</li>
+            </ul>
+          </div>
+          <div class="co-lista co-lista--nao">
+            <h3>Ainda não é o momento se</h3>
+            <ul>
+              <li>Ninguém consegue responder os leads no mesmo dia</li>
+              <li>Você procura só impulsionar posts</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    <ol class="co-etapas" data-etapas>
-      <li class="co-etapa" data-co>
-        <span class="co-etapa__no" aria-hidden="true"><svg><use href="#i-target"/></svg></span>
-        <p class="co-etapa__num">01</p>
-        <h3>Atrair</h3>
-        <p>Campanhas para quem está procurando consórcio ou seguro na sua região, levando para uma página feita para converter.</p>
-        <p class="co-etapa__tags"><span class="co-tag">Tráfego pago</span><span class="co-tag">Site e página</span></p>
-      </li>
-      <li class="co-etapa" data-co>
-        <span class="co-etapa__no" aria-hidden="true"><svg><use href="#i-chart"/></svg></span>
-        <p class="co-etapa__num">02</p>
-        <h3>Conduzir</h3>
-        <p>Cada contato entra no CRM, com roteiro de atendimento e follow-up definidos, para nenhum lead esfriar no caminho.</p>
-        <p class="co-etapa__tags"><span class="co-tag">CRM</span><span class="co-tag">Roteiros</span></p>
-      </li>
-      <li class="co-etapa" data-co>
-        <span class="co-etapa__no" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
-        <p class="co-etapa__num">03</p>
-        <h3>Fechar</h3>
-        <p>Gestão comercial junto com o seu time: acompanhamos o funil, ajustamos a abordagem e olhamos os números até o fechamento.</p>
-        <p class="co-etapa__tags"><span class="co-tag">Gestão comercial</span><span class="co-tag">Relatórios</span></p>
-      </li>
-    </ol>
+    <div class="co-camada co-solucao" id="solucao" data-camada="solucao" aria-labelledby="co-solucao-titulo">
+      <div class="secao__in">
+        <p class="co-eyebrow">A solução</p>
+        <h2 id="co-solucao-titulo" class="co-h2 co-h2--grande" data-letras>Tráfego <span class="co-mais">+</span> <span class="co-bom">processo comercial.</span></h2>
+        <p class="co-lead">Não é só anúncio. É a estrutura inteira, do clique ao contrato assinado.</p>
+        <ol class="co-etapas" data-etapas>
+          <li class="co-etapa">
+            <span class="co-etapa__no" aria-hidden="true"><svg><use href="#i-target"/></svg></span>
+            <p class="co-etapa__num">01</p>
+            <h3>Atrair</h3>
+            <p>Campanhas para quem procura consórcio ou seguro na sua região, levando para uma página feita para converter.</p>
+            <p class="co-etapa__tags"><span class="co-tag">Tráfego pago</span><span class="co-tag">Site e página</span></p>
+          </li>
+          <li class="co-etapa">
+            <span class="co-etapa__no" aria-hidden="true"><svg><use href="#i-chart"/></svg></span>
+            <p class="co-etapa__num">02</p>
+            <h3>Conduzir</h3>
+            <p>Cada contato entra no CRM, com roteiro de atendimento e follow-up, para nenhum lead esfriar.</p>
+            <p class="co-etapa__tags"><span class="co-tag">CRM</span><span class="co-tag">Roteiros</span></p>
+          </li>
+          <li class="co-etapa">
+            <span class="co-etapa__no" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+            <p class="co-etapa__num">03</p>
+            <h3>Fechar</h3>
+            <p>Gestão comercial junto com o seu time: funil acompanhado e números olhados até o fechamento.</p>
+            <p class="co-etapa__tags"><span class="co-tag">Gestão comercial</span><span class="co-tag">Relatórios</span></p>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="co-progresso" aria-hidden="true"><i data-progresso></i></div>
   </div>
 </section>
 
@@ -439,7 +393,7 @@
       <p class="co-eyebrow" data-co>Em 1 minuto</p>
       <h2 id="co-video-titulo" class="co-h2 co-h2--grande" data-co>Por que as vendas oscilam, e como sair disso.</h2>
       <p class="co-lead" data-co>Um resumo rápido do método que usamos com corretoras: do problema à solução, sem enrolação.</p>
-      <a class="btn btn--primario btn--grande" href="#formulario" data-cta-pos="video" data-co><span>Quero vender todo mês</span><svg aria-hidden="true"><use href="#i-right"/></svg></a>
+      <button class="btn btn--primario btn--grande" type="button" data-abrir-form data-cta-pos="video" data-co><span>Quero vender todo mês</span><svg aria-hidden="true"><use href="#i-right"/></svg></button>
     </div>
     <div class="co-celular" data-co>
       <video class="co-celular__video" poster="../assets/midia/corretoras-video.webp" playsinline preload="none" width="370" height="618" aria-label="Vídeo da New Arrays: vendas de consórcio sem processo comercial e a solução com tráfego e processo">
@@ -488,17 +442,27 @@
   </div>
 </section>
 
-<!-- ============ COMO COMEÇAMOS ============ -->
-<section class="secao co-comeco" aria-labelledby="co-comeco-titulo">
-  <div class="secao__in">
-    <p class="co-eyebrow" data-co>Como começamos</p>
-    <h2 id="co-comeco-titulo" class="co-h2 co-h2--grande" data-co>Quatro passos até a previsibilidade.</h2>
-    <ol class="co-linha">
-      <li data-co><span class="co-linha__n">1</span><h3>Conversa</h3><p>Entendemos sua corretora: produtos, região, time de vendas e metas.</p></li>
-      <li data-co><span class="co-linha__n">2</span><h3>Plano</h3><p>Definimos campanhas, página, CRM e a rotina de atendimento do seu time.</p></li>
-      <li data-co><span class="co-linha__n">3</span><h3>No ar</h3><p>Campanhas rodando e contatos chegando organizados para quem vende.</p></li>
-      <li data-co><span class="co-linha__n">4</span><h3>Acompanhamento</h3><p>Olhamos os números com você e ajustamos o que precisa, mês a mês.</p></li>
-    </ol>
+<!-- =========================================================
+     CENA 3 · COMO COMEÇAMOS (seção branca, Three.js)
+     Milhares de partículas soltas (o caos de hoje) se organizam, com a
+     rolagem, numa escada de quatro degraus que sobe: cada degrau é um passo.
+     Sem WebGL ou com movimento reduzido: a lista aparece normalmente.
+     ========================================================= -->
+<section class="co-branco" id="como" aria-labelledby="co-como-titulo" data-cena="como">
+  <div class="co-branco__palco">
+    <canvas class="co-branco__canvas" aria-hidden="true"></canvas>
+    <div class="co-branco__conteudo secao__in">
+      <div class="co-branco__topo">
+        <p class="co-eyebrow co-eyebrow--escuro">Como começamos</p>
+        <h2 id="co-como-titulo" class="co-branco__titulo">Do caos à <span>previsibilidade</span>, em quatro passos.</h2>
+      </div>
+      <ol class="co-degraus" data-degraus>
+        <li data-degrau="0"><span class="co-degraus__n">1</span><div><h3>Conversa</h3><p>Entendemos sua corretora: produtos, região, time de vendas e metas.</p></div></li>
+        <li data-degrau="1"><span class="co-degraus__n">2</span><div><h3>Plano</h3><p>Definimos campanhas, página, CRM e a rotina de atendimento do seu time.</p></div></li>
+        <li data-degrau="2"><span class="co-degraus__n">3</span><div><h3>No ar</h3><p>Campanhas rodando e contatos chegando organizados para quem vende.</p></div></li>
+        <li data-degrau="3"><span class="co-degraus__n">4</span><div><h3>Acompanhamento</h3><p>Olhamos os números com você e ajustamos o que precisa, mês a mês.</p></div></li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -539,7 +503,7 @@
       <h2 id="final-titulo" class="final__titulo">Chega de mês bom, mês ruim.</h2>
       <p class="final__sub">Conte como está sua corretora hoje. Um especialista da New Arrays responde pelo WhatsApp.</p>
       <div class="final__acoes">
-        <a class="btn btn--primario btn--grande" href="#formulario" data-cta-pos="final"><span>Falar com um especialista</span><svg aria-hidden="true"><use href="#i-right"/></svg></a>
+        <button class="btn btn--primario btn--grande" type="button" data-abrir-form data-cta-pos="final"><span>Falar com um especialista</span><svg aria-hidden="true"><use href="#i-right"/></svg></button>
         <a class="btn btn--fantasma" href="https://wa.me/5511995572722?text=Ol%C3%A1%2C%20vim%20pela%20p%C3%A1gina%20de%20corretoras%20da%20New%20Arrays%20e%20quero%20vender%20com%20previsibilidade." target="_blank" rel="noopener" data-wa-pos="final">
           <svg aria-hidden="true"><use href="#i-whatsapp"/></svg><span>Conversar pelo WhatsApp</span>
         </a>
@@ -549,6 +513,97 @@
 </section>
 
 </main>
+
+<!-- =========================================================
+     FORMULÁRIO EM POP-UP (fechado até alguém clicar)
+     Abre a partir dos colchetes do hero: a moldura cresce até virar a caixa
+     do formulário (ou a partir do botão clicado, nos outros lugares).
+     ========================================================= -->
+<div class="co-modal" id="formulario" role="dialog" aria-modal="true" aria-labelledby="co-form-titulo" hidden>
+  <div class="co-modal__fundo" data-fechar-form></div>
+  <div class="co-modal__moldura" aria-hidden="true" data-modal-moldura><span class="co-colchete__b co-colchete__b--e"></span><span class="co-colchete__b co-colchete__b--d"></span></div>
+  <div class="co-modal__caixa" data-modal-caixa>
+    <button class="co-modal__fechar" type="button" data-fechar-form aria-label="Fechar formulário"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <form class="co-form" id="co-form" novalidate aria-labelledby="co-form-titulo">
+      <div class="co-form__topo">
+        <p class="co-form__selo"><span class="co-pulso" aria-hidden="true"></span>Resposta pelo WhatsApp</p>
+        <h2 id="co-form-titulo" class="co-form__titulo">Fale com um especialista</h2>
+        <p class="co-form__sub">Leva menos de um minuto. Entendemos sua corretora e mostramos o caminho para vender todo mês.</p>
+      </div>
+
+      <div class="co-form__campos" data-campos>
+        <div class="campo">
+          <label for="c-nome">Nome e sobrenome</label>
+          <input id="c-nome" name="nome" type="text" autocomplete="name" required maxlength="120" aria-describedby="c-nome-erro">
+          <p class="campo__erro" id="c-nome-erro"></p>
+        </div>
+        <div class="co-form__dupla">
+          <div class="campo">
+            <label for="c-tel">WhatsApp</label>
+            <input id="c-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="(11) 99999-9999" aria-describedby="c-tel-erro">
+            <p class="campo__erro" id="c-tel-erro"></p>
+          </div>
+          <div class="campo">
+            <label for="c-email">E-mail</label>
+            <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="160" spellcheck="false" aria-describedby="c-email-erro c-email-sugestao">
+            <p class="campo__sugestao" id="c-email-sugestao" aria-live="polite" hidden>Você quis dizer <button type="button" data-sugestao></button>?</p>
+            <p class="campo__erro" id="c-email-erro"></p>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="c-corretora">Nome da corretora</label>
+          <input id="c-corretora" name="corretora" type="text" autocomplete="organization" required maxlength="120" aria-describedby="c-corretora-erro">
+          <p class="campo__erro" id="c-corretora-erro"></p>
+        </div>
+
+        <fieldset class="co-chips" aria-describedby="c-segmento-erro">
+          <legend>O que você vende?</legend>
+          <div class="co-chips__opcoes">
+            <label class="co-chip"><input type="radio" name="segmento" value="consorcio" required><span>Consórcio</span></label>
+            <label class="co-chip"><input type="radio" name="segmento" value="seguros"><span>Seguros</span></label>
+            <label class="co-chip"><input type="radio" name="segmento" value="os_dois"><span>Os dois</span></label>
+          </div>
+          <p class="campo__erro" id="c-segmento-erro"></p>
+        </fieldset>
+
+        <fieldset class="co-chips" aria-describedby="c-time-erro">
+          <legend>Quantas pessoas vendem na corretora?</legend>
+          <div class="co-chips__opcoes co-chips__opcoes--4">
+            <label class="co-chip"><input type="radio" name="time" value="so_eu" required><span>Só eu</span></label>
+            <label class="co-chip"><input type="radio" name="time" value="2_5"><span>2 a 5</span></label>
+            <label class="co-chip"><input type="radio" name="time" value="6_15"><span>6 a 15</span></label>
+            <label class="co-chip"><input type="radio" name="time" value="16_mais"><span>16 ou mais</span></label>
+          </div>
+          <p class="campo__erro" id="c-time-erro"></p>
+        </fieldset>
+
+        <div class="campo-isca" aria-hidden="true">
+          <label for="c-site">Não preencha</label>
+          <input id="c-site" name="site" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="co-consent">
+          <input type="checkbox" name="consentimento" id="c-consent" required aria-describedby="c-consent-erro">
+          <span>Autorizo a New Arrays a falar comigo sobre esta solicitação. <a href="../politica-de-privacidade/" target="_blank" rel="noopener">Política de privacidade</a></span>
+        </label>
+        <p class="campo__erro" id="c-consent-erro"></p>
+
+        <button class="btn btn--primario btn--grande co-form__enviar" type="submit" data-cta-pos="form">
+          <span>Falar com um especialista</span><svg aria-hidden="true"><use href="#i-right"/></svg>
+        </button>
+        <p class="co-form__aviso" data-aviso role="alert" hidden></p>
+      </div>
+
+      <div class="co-form__ok" data-ok tabindex="-1" hidden>
+        <span class="co-form__ok-ico" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+        <h3>Recebemos, <span data-primeiro-nome></span>!</h3>
+        <p>Um especialista da New Arrays vai chamar você no WhatsApp em breve. Se preferir adiantar, mande uma mensagem agora:</p>
+        <a class="btn btn--primario" data-wa-pos="form_sucesso" target="_blank" rel="noopener" href="https://wa.me/5511995572722"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg><span>Chamar no WhatsApp</span></a>
+      </div>
+    </form>
+  </div>
+</div>
+
 
 <footer class="rodape" aria-labelledby="rodape-titulo">
   <div class="secao__in rodape__grade">
@@ -563,6 +618,7 @@
         <li><a href="#problema">O problema</a></li>
         <li><a href="#solucao">Como resolvemos</a></li>
         <li><a href="#casos">Casos</a></li>
+        <li><a href="#como">Como começamos</a></li>
         <li><a href="#perguntas">Perguntas frequentes</a></li>
         <li><a href="../">Site da New Arrays</a></li>
       </ul>
