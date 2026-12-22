@@ -429,3 +429,11 @@ html.co-travado, html.co-travado body { overflow: hidden; }
   .co-pulso, .co-hero__ver svg { animation: none; }
   .co-celular__play-bola::before { animation: none; }
 }
+
+/* dica "Role para continuar": aparece quando a pessoa fica parada dentro de uma cena presa */
+.co-dica { position: fixed; left: 50%; bottom: 34px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 18px; border-radius: 99px; background: rgb(10 10 10 / 0.72); border: 1px solid rgb(64 173 189 / 0.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--blue-100, #d9f1f4); font-size: 0.875rem; font-weight: 600; pointer-events: none; opacity: 0; transform: translate(-50%, 10px); transition: opacity 0.5s ease, transform 0.5s var(--ease-out); }
+.co-dica svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: co-dica-seta 1.6s ease-in-out infinite; }
+.co-dica.on { opacity: 1; transform: translate(-50%, 0); }
+.co-travado .co-dica { opacity: 0; }
+@keyframes co-dica-seta { 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .co-dica svg { animation: none; } }

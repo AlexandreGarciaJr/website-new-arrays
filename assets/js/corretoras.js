@@ -293,7 +293,7 @@
   /* =========================================================
      CENAS PRESAS (GSAP + ScrollTrigger)
      ========================================================= */
-  var cenas = {};
+  var cenas = {}, paradas = [];
   function rectEm(el, ref) { var a = el.getBoundingClientRect(), b = ref.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
   // letras que se desfazem (saem para cima, giram, desfocam) e letras que se montam (vêm espalhadas)
   // "partida": começa sempre das letras no lugar (usado no hero, que tem animação de entrada própria;
@@ -334,7 +334,7 @@
           width: function () { return molduraEm(el, pad).width; }, height: function () { return molduraEm(el, pad).height; } };
       }
       // TEMPOS (unidades da linha do tempo): vídeo na tela entre V0 e V1; o problema começa em P
-      var V0 = 1.6, V1 = 4.3, P = 4.8 - 1.6; // P = deslocamento das etapas do problema (antes começavam em 1.6)
+      var V0 = 1.15, V1 = 4.75, P = 4.8 - 1.6; // P = deslocamento das etapas do problema (antes começavam em 1.6)
 
       gsap.set([vid, prob], { autoAlpha: 0 });
       gsap.set([painel, $(".co-eyebrow", prob)], { autoAlpha: 0 });
@@ -354,7 +354,10 @@
         }
       } });
       cenas.abertura = tl.scrollTrigger;
-      cenas.tempos = { video: 2.6, problema: 5.6 };
+      // PARADAS: pontos em que a cena fica "inteira" (nada no meio de uma transição).
+      // Se a pessoa para de rolar no meio de um efeito, a página termina o movimento até a próxima parada.
+      cenas.tempos = { video: 3.2, problema: 2.7 + P };
+      paradas.push({ st: tl.scrollTrigger, tempos: [0, 3.2, 2.7 + P, 5.15 + P, 8.1 + P] });
 
       // 1) o hero se desfaz (valores de partida explícitos: não dependem da animação de entrada)
       desfazer(tl, letrasHero, 0, 1, true);
@@ -416,6 +419,8 @@
         onUpdate: function () { Funil.modo(tl.time() < 3.4 + ESPERA ? "sem" : "com"); }
       } });
       cenas.cadeia = tl.scrollTrigger;
+      // paradas (tempo da linha principal = tempo interno + 1.3 de espera): causa, funil sem, funil com, quem, solução
+      paradas.push({ st: tl.scrollTrigger, tempos: [0.65, 3.9, 5.3, 7.6, 11.1] });
       var principal = tl, ESPERA = 1.3; // a causa fica parada na tela antes de se desfazer
       tl = gsap.timeline({ defaults: { ease: "none" } });
       // 1) a causa se desfaz e os cartões caem no funil
@@ -466,7 +471,7 @@
       "#video": function () { var s = cenas.abertura; return s && s.start + (s.end - s.start) * (cenas.tempos.video / (s.animation ? s.animation.duration() : 13)); },
       "#problema": function () { var s = cenas.abertura; return s && s.start + (s.end - s.start) * (cenas.tempos.problema / (s.animation ? s.animation.duration() : 13)); },
       "#causa": function () { var s = cenas.cadeia; return s && s.start; },
-      "#solucao": function () { var s = cenas.cadeia; return s && s.start + (s.end - s.start) * 0.9; }
+      "#solucao": function () { var s = cenas.cadeia; return s && s.start + (s.end - s.start) * (11.1 / (s.animation ? s.animation.duration() : 11.7)); }
     };
     doc.addEventListener("click", function (e) {
       var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
@@ -475,6 +480,53 @@
       e.preventDefault(); e.stopPropagation();
       if (w.NA_rolar) w.NA_rolar(y, true); else w.scrollTo({ top: y, behavior: "smooth" });
     }, true);
+
+    // clicar no vídeo no meio da transição: a página completa o movimento até o vídeo parado na tela
+    w.NA_irVideo = function () {
+      var y = ALVOS["#video"](); if (y == null) return;
+      var s = cenas.abertura; if (!s || w.scrollY < s.start - 2 || w.scrollY > s.end) return;
+      if (Math.abs(w.scrollY - y) > 24 && w.NA_rolar) w.NA_rolar(y, true);
+    };
+
+    /* ---------- paradas + dica "role para continuar" ---------- */
+    (function () {
+      var ultimoY = w.scrollY, dir = 1, timer = 0, dicaTimer = 0, assentando = false;
+      var dica = doc.createElement("div");
+      dica.className = "co-dica"; dica.setAttribute("aria-hidden", "true");
+      dica.innerHTML = '<span>Role para continuar</span><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>';
+      doc.body.appendChild(dica);
+      function cenaAtual() {
+        var y = w.scrollY;
+        for (var i = 0; i < paradas.length; i++) { var st = paradas[i].st; if (st && y > st.start + 2 && y < st.end - 2) return paradas[i]; }
+        return null;
+      }
+      function yDe(pr, t) { var st = pr.st, d = pr.dur || (st.animation ? st.animation.duration() : 1); return st.start + (st.end - st.start) * (t / d); }
+      function assentar() {
+        if (html.classList.contains("co-travado") || w.NA_semParadas) return; // NA_semParadas: usado nos testes
+        if (w.NA_lenis && w.NA_lenis.isScrolling) { timer = setTimeout(assentar, 120); return; }
+        var pr = cenaAtual(); if (!pr) { assentando = false; return; }
+        var y = w.scrollY, alvo = null, perto = 18;
+        var ys = pr.tempos.map(function (t) { return yDe(pr, t); });
+        if (ys.some(function (v) { return Math.abs(v - y) < perto; })) { assentando = false; mostrarDica(); return; }
+        // segue para a próxima parada no sentido em que a pessoa rolava
+        if (dir > 0) { for (var i = 0; i < ys.length; i++) if (ys[i] > y) { alvo = ys[i]; break; } if (alvo == null) alvo = pr.st.end + 1; }
+        else { for (var j = ys.length - 1; j >= 0; j--) if (ys[j] < y) { alvo = ys[j]; break; } if (alvo == null) alvo = pr.st.start - 1; }
+        assentando = true;
+        if (w.NA_lenis) w.NA_lenis.scrollTo(alvo, { duration: clamp(Math.abs(alvo - y) / 900, 0.6, 1.4), easing: function (x) { return 1 - Math.pow(1 - x, 3); }, onComplete: function () { assentando = false; mostrarDica(); } });
+        else w.scrollTo({ top: alvo, behavior: "smooth" });
+      }
+      function mostrarDica() {
+        clearTimeout(dicaTimer);
+        dicaTimer = setTimeout(function () { if (cenaAtual() && !html.classList.contains("co-travado")) dica.classList.add("on"); }, 2600);
+      }
+      w.addEventListener("scroll", function () {
+        var y = w.scrollY;
+        if (!assentando && Math.abs(y - ultimoY) > 1) dir = y > ultimoY ? 1 : -1;
+        ultimoY = y;
+        dica.classList.remove("on"); clearTimeout(dicaTimer);
+        clearTimeout(timer); timer = setTimeout(assentar, 200);
+      }, { passive: true });
+    })();
 
     w.addEventListener("load", function () { ST.refresh(); });
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(function () { ST.refresh(); });
@@ -507,7 +559,7 @@
     html.classList.add("co-3d");
     var prog = { v: 0 }, iniciado = false, api = null;
     var INICIO = [0.05, 0.2, 0.35, 0.5]; // quando cada degrau se monta (0 a 1)
-    ST.create({
+    var stComo = ST.create({
       trigger: secao, start: "top top", end: function () { return "+=" + Math.round(w.innerHeight * 2.4); },
       pin: true, scrub: 0.8, invalidateOnRefresh: true,
       onUpdate: function (s) {
@@ -516,6 +568,7 @@
         if (api) api.progresso(s.progress);
       }
     });
+    paradas.push({ st: stComo, dur: 1, tempos: [0, 0.86] });
     function carregar() {
       if (iniciado) return; iniciado = true;
       var s = doc.createElement("script"); s.src = "../assets/js/vendor/three.min.js"; s.async = true;
@@ -699,6 +752,7 @@
       else if (!v.paused) v.pause();
     }
     function comSomDoInicio() {
+      if (w.NA_irVideo) w.NA_irVideo();
       comSom = true; caixa.classList.add("com-som");
       v.muted = false; v.loop = false; try { v.currentTime = 0; } catch (e) {} tocar();
       if (!contou) { contou = true; track("video_play", { video_name: "corretoras_1min" }); }
