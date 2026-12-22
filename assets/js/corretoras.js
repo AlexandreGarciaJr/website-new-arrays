@@ -3,11 +3,12 @@
 
    MOMENTOS DE MOVIMENTO (GSAP + ScrollTrigger + Lenis)
    1. Abertura: as letras do hero se desfazem com a fumaça (WebGL, tinta.js)
-      e os colchetes com as informações viajam até virar a moldura do
-      gráfico do problema. Tela presa até o gráfico virar uma linha previsível.
+      e os colchetes com as informações viajam até emoldurar o celular do
+      vídeo (que toca sem som enquanto está na tela). Depois os colchetes
+      viram a moldura do gráfico do problema. Tela presa até a linha ficar previsível.
    2. Da causa à solução: tela presa. Os cartões caem no funil, o funil
-      ganha processo, o processo pede time de vendas e vira a linha
-      Atrair → Conduzir → Fechar. Depois a rolagem é liberada.
+      passa a qualificar, o lead chega na porta do time de vendas e tudo vira
+      a linha Atrair → Qualificar → Entregar. Depois a rolagem é liberada.
    3. Como começamos (seção branca, Three.js): partículas soltas se
       organizam numa escada de quatro degraus.
    4. Formulário em pop-up: abre a partir dos colchetes (a moldura cresce
@@ -91,9 +92,9 @@
 
   /* ---------- entrada do hero ---------- */
   var tituloHero = $("#co-titulo");
-  var letrasHero = reduzido ? [] : partir(tituloHero);
+  var letrasHero = reduzido ? [] : partir(tituloHero), entradaHero = null;
   if (comGsap) {
-    gsap.from(letrasHero, { yPercent: 60, rotation: 6, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.018, delay: 0.1 });
+    entradaHero = gsap.from(letrasHero, { yPercent: 60, rotation: 6, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.018, delay: 0.1 });
     gsap.from($$(".co-entra"), { y: 18, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.09, delay: 0.1 + letrasHero.length * 0.018 });
   } else if (!reduzido) {
     var base = 0.1 + letrasHero.length * 0.018 + 0.2;
@@ -137,7 +138,7 @@
     var OSC = [0.62, 0.26, 0.72, 0.3, 0.66, 0.22, 0.7, 0.34, 0.6, 0.28];
     var PREV = [0.2, 0.26, 0.31, 0.38, 0.44, 0.5, 0.57, 0.64, 0.72, 0.82];
     var HOJE = 6, alvo = 0, atual = 0, visivel = false, raf = 0, t0 = 0, ultimoEstado = -1;
-    var ESTADOS = [["Oscilando", false, "Vendas · mês a mês"], ["Próximo mês: ?", false, "Projeção de vendas"], ["Previsível", true, "Vendas · com processo"]];
+    var ESTADOS = [["Oscilando", false, "Vendas · mês a mês"], ["Próximo mês: ?", false, "Projeção de vendas"], ["Previsível", true, "Vendas · com lead todo mês"]];
     function rr(x, y, w2, h, r) { r = Math.min(r, h / 2, w2 / 2); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w2, y, x + w2, y + h, r); ctx.arcTo(x + w2, y + h, x, y + h, r); ctx.lineTo(x, y + h); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath(); }
     function desenhar(s, tempo) {
       var W = canvas._w, H = canvas._h; if (!W) return;
@@ -244,12 +245,12 @@
       var my = g.meio, mw = larg(g, my);
       ctx.setLineDash(modo === "sem" ? [6, 6] : []); ctx.strokeStyle = modo === "sem" ? RUIM : TEAL; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(g.cx - mw, my); ctx.lineTo(g.cx + mw, my); ctx.stroke(); ctx.setLineDash([]);
-      var rot = modo === "sem" ? "SEM PROCESSO" : "COM PROCESSO"; ctx.font = "800 11px Inter, Arial, sans-serif"; var tw = ctx.measureText(rot).width + 20;
+      var rot = modo === "sem" ? "SEM FUNIL" : "COM FUNIL"; ctx.font = "800 11px Inter, Arial, sans-serif"; var tw = ctx.measureText(rot).width + 20;
       ctx.fillStyle = modo === "sem" ? RUIM : TEAL_FORTE; pill(g.cx - tw / 2, my - 12, tw, 24); ctx.fill();
       ctx.fillStyle = "#0A0A0A"; ctx.textAlign = "center"; ctx.fillText(rot, g.cx, my + 4);
       var taxa = cont.leads ? Math.round(cont.vendas / cont.leads * 100) : 0;
       ctx.fillStyle = "#B7B7B7"; ctx.font = "600 12px Inter, Arial, sans-serif"; ctx.textAlign = "left"; ctx.fillText("Leads: " + cont.leads, 6, 16);
-      ctx.textAlign = "right"; ctx.fillStyle = modo === "sem" ? RUIM : TEAL; ctx.fillText(cont.leads >= 8 ? "Chegam à venda: " + taxa + "%" : "Chegam à venda: …", g.W - 6, 16);
+      ctx.textAlign = "right"; ctx.fillStyle = modo === "sem" ? RUIM : TEAL; ctx.fillText(cont.leads >= 8 ? "Chegam ao CRM: " + taxa + "%" : "Chegam ao CRM: …", g.W - 6, 16);
     }
     function estatico() {
       var g = geo(); if (!g.W) return;
@@ -292,8 +293,12 @@
   var cenas = {};
   function rectEm(el, ref) { var a = el.getBoundingClientRect(), b = ref.getBoundingClientRect(); return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height }; }
   // letras que se desfazem (saem para cima, giram, desfocam) e letras que se montam (vêm espalhadas)
-  function desfazer(tl, letras, pos, dur) {
-    tl.to(letras, { x: function () { return rnd(-140, 140); }, y: function () { return rnd(-260, -40); }, rotation: function () { return rnd(-70, 70); }, opacity: 0, filter: "blur(6px)", ease: "power2.in", duration: dur || 1, stagger: { each: 0.004, from: "random" } }, pos);
+  // "partida": começa sempre das letras no lugar (usado no hero, que tem animação de entrada própria;
+  // sem isso, uma letra ainda entrando quando a página termina de carregar podia ficar invisível)
+  function desfazer(tl, letras, pos, dur, partida) {
+    var para = { x: function () { return rnd(-140, 140); }, y: function () { return rnd(-260, -40); }, rotation: function () { return rnd(-70, 70); }, opacity: 0, filter: "blur(6px)", ease: "power2.in", duration: dur || 1, stagger: { each: 0.004, from: "random" } };
+    if (partida) { para.immediateRender = false; tl.fromTo(letras, { x: 0, y: 0, rotation: 0, yPercent: 0, opacity: 1, filter: "blur(0px)" }, para, pos); }
+    else tl.to(letras, para, pos);
   }
   function montar(tl, letras, pos, dur) {
     tl.fromTo(letras, { x: function () { return rnd(-160, 160); }, y: function () { return rnd(40, 220); }, rotation: function () { return rnd(-60, 60); }, opacity: 0, filter: "blur(6px)" },
@@ -306,52 +311,82 @@
     ST.config({ ignoreMobileResize: true });
     Grafico.medir(); Funil.medir();
 
-    /* ---------- CENA 1: hero se desfaz → problema ---------- */
+    /* ---------- CENA 1: hero se desfaz → vídeo → problema ---------- */
     (function () {
       var cena = $('[data-cena="abertura"]'); if (!cena) return;
-      var palco = $(".co-palco", cena), hero = $('[data-camada="hero"]', cena), prob = $('[data-camada="problema"]', cena);
+      var palco = $(".co-palco", cena), hero = $('[data-camada="hero"]', cena), vid = $('[data-camada="video"]', cena), prob = $('[data-camada="problema"]', cena);
       var caixa = $("[data-colchete]", cena), conteudo = $("[data-colchete-conteudo]", cena), bracketsCaixa = $$(".co-colchete__b", caixa);
       var moldura = $("[data-moldura]", cena), painel = $("[data-painel]", cena), barra = $("[data-progresso]", cena);
+      var celular = $("[data-celular]", vid), corpo = $("[data-celular-corpo]", vid);
+      var letrasVideo = partir($("h2", vid));
+      var vidResto = [$(".co-eyebrow", vid), $(".co-lead", vid), $(".co-video__acoes", vid)].filter(Boolean);
       var passos = $$(".co-passo", prob), letrasPassos = passos.map(function (p) { return partir($("h2", p)); });
       var outros = [$(".co-rotulo", hero), $(".co-hero__sub", hero), $(".co-hero__ver", hero)].filter(Boolean);
       var grafico = { p: 0 };
       function molduraEm(el, pad) { var r = rectEm(el, palco); return { x: r.x - pad, y: r.y - 6, width: r.w + pad * 2, height: r.h + 12 }; }
+      function irPara(el, pad) {
+        return { x: function () { return molduraEm(el, pad).x; }, y: function () { return molduraEm(el, pad).y; },
+          width: function () { return molduraEm(el, pad).width; }, height: function () { return molduraEm(el, pad).height; } };
+      }
+      // TEMPOS (unidades da linha do tempo): vídeo na tela entre V0 e V1; o problema começa em P
+      var V0 = 1.6, V1 = 4.3, P = 4.8 - 1.6; // P = deslocamento das etapas do problema (antes começavam em 1.6)
 
-      gsap.set(prob, { autoAlpha: 0 });
+      gsap.set([vid, prob], { autoAlpha: 0 });
       gsap.set([painel, $(".co-eyebrow", prob)], { autoAlpha: 0 });
       passos.forEach(function (p) { gsap.set(p, { autoAlpha: 0 }); });
 
       var tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: {
-        trigger: cena, start: "top top", end: function () { return "+=" + Math.round(w.innerHeight * 3.4); },
+        trigger: cena, start: "top top", end: function () { return "+=" + Math.round(w.innerHeight * 4.7); },
         pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true,
-        onUpdate: function (s) { if (w.NA_tinta && w.NA_tinta.dispersao) w.NA_tinta.dispersao(s.progress / 0.22); },
-        onToggle: function (s) { if (w.NA_tinta && w.NA_tinta.dispersao) w.NA_tinta.dispersao(s.isActive ? s.progress / 0.22 : null); }
+        onUpdate: function (s) {
+          if (s.progress > 0.002 && entradaHero) { entradaHero.progress(1); entradaHero = null; }
+          if (w.NA_tinta && w.NA_tinta.dispersao) w.NA_tinta.dispersao(s.progress / 0.14);
+          var t = tl.time(); if (w.NA_video) w.NA_video.naTela(s.isActive && t > V0 && t < V1);
+        },
+        onToggle: function (s) {
+          if (w.NA_tinta && w.NA_tinta.dispersao) w.NA_tinta.dispersao(s.isActive ? s.progress / 0.14 : null);
+          if (!s.isActive && w.NA_video) w.NA_video.naTela(false);
+        }
       } });
       cenas.abertura = tl.scrollTrigger;
-      // 1) o hero se desfaz
-      desfazer(tl, letrasHero, 0, 1);
-      tl.to(outros, { y: -40, opacity: 0, filter: "blur(6px)", duration: 0.7, stagger: 0.08, ease: "power2.in" }, 0.05);
-      // 2) os colchetes soltam as informações e viajam até o gráfico
-      tl.set(moldura, { opacity: 1, x: function () { return molduraEm(caixa, 0).x; }, y: function () { return molduraEm(caixa, 0).y; }, width: function () { return molduraEm(caixa, 0).width; }, height: function () { return molduraEm(caixa, 0).height; } }, 0.55);
+      cenas.tempos = { video: 2.6, problema: 5.6 };
+
+      // 1) o hero se desfaz (valores de partida explícitos: não dependem da animação de entrada)
+      desfazer(tl, letrasHero, 0, 1, true);
+      tl.fromTo(outros, { y: 0, opacity: 1, filter: "blur(0px)" }, { y: -40, opacity: 0, filter: "blur(6px)", duration: 0.7, stagger: 0.08, ease: "power2.in", immediateRender: false }, 0.05);
+      // 2) os colchetes soltam as informações e viajam até emoldurar o celular
+      tl.set(moldura, Object.assign({ opacity: 1 }, irPara(caixa, 0)), 0.55);
       tl.set(bracketsCaixa, { opacity: 0 }, 0.55);
-      tl.to(conteudo, { opacity: 0, scale: 0.96, filter: "blur(4px)", duration: 0.5, ease: "power2.in" }, 0.55);
-      tl.set(prob, { autoAlpha: 1 }, 0.9);
-      tl.to(moldura, { x: function () { return molduraEm(painel, 26).x; }, y: function () { return molduraEm(painel, 26).y; }, width: function () { return molduraEm(painel, 26).width; }, height: function () { return molduraEm(painel, 26).height; }, duration: 1, ease: "power3.inOut" }, 0.9);
+      tl.fromTo(conteudo, { opacity: 1, scale: 1, filter: "blur(0px)" }, { opacity: 0, scale: 0.96, filter: "blur(4px)", duration: 0.5, ease: "power2.in", immediateRender: false }, 0.55);
+      tl.set(vid, { autoAlpha: 1 }, 0.9);
+      tl.to(moldura, Object.assign({ duration: 1, ease: "power3.inOut" }, irPara(celular, 22)), 0.9);
       tl.set(hero, { autoAlpha: 0 }, 1.2);
-      tl.fromTo(painel, { autoAlpha: 0, clipPath: "inset(0 50% 0 50% round 18px)" }, { autoAlpha: 1, clipPath: "inset(0 0% 0 0% round 18px)", duration: 0.6, ease: "power3.out", onStart: Grafico.reiniciar }, 1.6);
-      tl.to($(".co-eyebrow", prob), { autoAlpha: 1, duration: 0.3 }, 1.7);
-      // 3) passo 1 se monta com as letras que vieram do hero
-      tl.set(passos[0], { autoAlpha: 1 }, 1.7);
-      montar(tl, letrasPassos[0], 1.7, 0.9);
-      tl.fromTo($("p", passos[0]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 2.1);
-      // 4) o gráfico muda: oscilando → próximo mês incerto → previsível
-      tl.to(grafico, { p: 1, duration: 2.2, onUpdate: function () { Grafico.set(grafico.p); } }, 2.8);
-      desfazer(tl, letrasPassos[0], 3.6, 0.6); tl.to($("p", passos[0]), { opacity: 0, y: -16, duration: 0.4 }, 3.6); tl.set(passos[0], { autoAlpha: 0 }, 4.25);
-      tl.set(passos[1], { autoAlpha: 1 }, 4.1); montar(tl, letrasPassos[1], 4.1, 0.8); tl.fromTo($("p", passos[1]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 4.5);
-      tl.to(grafico, { p: 2, duration: 2.2, onUpdate: function () { Grafico.set(grafico.p); } }, 5.4);
-      desfazer(tl, letrasPassos[1], 6.2, 0.6); tl.to($("p", passos[1]), { opacity: 0, y: -16, duration: 0.4 }, 6.2); tl.set(passos[1], { autoAlpha: 0 }, 6.85);
-      tl.set(passos[2], { autoAlpha: 1 }, 6.7); montar(tl, letrasPassos[2], 6.7, 0.8); tl.fromTo($("p", passos[2]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 7.1);
-      tl.to({}, { duration: 0.9 }, 7.7); // respiro antes de soltar
+      // 3) o celular gira e se endireita; o título se monta com as letras do hero
+      tl.fromTo(corpo, { opacity: 0, scale: 0.86, rotationY: -28, rotationX: 10, y: 40 }, { opacity: 1, scale: 1, rotationY: 0, rotationX: 0, y: 0, duration: 1, ease: "power3.out", immediateRender: true }, 1.1);
+      tl.fromTo($(".co-eyebrow", vid), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.3);
+      montar(tl, letrasVideo, 1.3, 0.9);
+      tl.fromTo(vidResto.slice(1), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.12 }, 1.8);
+      tl.to({}, { duration: 1.7 }, 2.4); // tempo para assistir: o vídeo toca sem som enquanto está aqui
+      // 4) o vídeo se desfaz e os colchetes seguem para o gráfico
+      desfazer(tl, letrasVideo, 4.1, 0.7);
+      tl.to(vidResto, { opacity: 0, y: -24, filter: "blur(5px)", duration: 0.5, stagger: 0.06, ease: "power2.in" }, 4.1);
+      tl.to(corpo, { opacity: 0, scale: 0.9, rotationY: 22, y: -30, duration: 0.7, ease: "power2.in" }, 4.2);
+      tl.set(prob, { autoAlpha: 1 }, 4.3);
+      tl.to(moldura, Object.assign({ duration: 1, ease: "power3.inOut" }, irPara(painel, 26)), 4.2);
+      tl.set(vid, { autoAlpha: 0 }, 4.95);
+      // 5) o problema: gráfico oscilando → próximo mês incerto → previsível
+      tl.fromTo(painel, { autoAlpha: 0, clipPath: "inset(0 50% 0 50% round 18px)" }, { autoAlpha: 1, clipPath: "inset(0 0% 0 0% round 18px)", duration: 0.6, ease: "power3.out", onStart: Grafico.reiniciar }, 1.6 + P);
+      tl.to($(".co-eyebrow", prob), { autoAlpha: 1, duration: 0.3 }, 1.7 + P);
+      tl.set(passos[0], { autoAlpha: 1 }, 1.7 + P);
+      montar(tl, letrasPassos[0], 1.7 + P, 0.9);
+      tl.fromTo($("p", passos[0]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 2.1 + P);
+      tl.to(grafico, { p: 1, duration: 2.2, onUpdate: function () { Grafico.set(grafico.p); } }, 2.8 + P);
+      desfazer(tl, letrasPassos[0], 3.6 + P, 0.6); tl.to($("p", passos[0]), { opacity: 0, y: -16, duration: 0.4 }, 3.6 + P); tl.set(passos[0], { autoAlpha: 0 }, 4.25 + P);
+      tl.set(passos[1], { autoAlpha: 1 }, 4.1 + P); montar(tl, letrasPassos[1], 4.1 + P, 0.8); tl.fromTo($("p", passos[1]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 4.5 + P);
+      tl.to(grafico, { p: 2, duration: 2.2, onUpdate: function () { Grafico.set(grafico.p); } }, 5.4 + P);
+      desfazer(tl, letrasPassos[1], 6.2 + P, 0.6); tl.to($("p", passos[1]), { opacity: 0, y: -16, duration: 0.4 }, 6.2 + P); tl.set(passos[1], { autoAlpha: 0 }, 6.85 + P);
+      tl.set(passos[2], { autoAlpha: 1 }, 6.7 + P); montar(tl, letrasPassos[2], 6.7 + P, 0.8); tl.fromTo($("p", passos[2]), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5 }, 7.1 + P);
+      tl.to({}, { duration: 0.9 }, 7.7 + P); // respiro antes de soltar
       tl.fromTo(barra, { scaleX: 0 }, { scaleX: 1, duration: tl.duration() }, 0);
     })();
 
@@ -386,13 +421,13 @@
       tl.fromTo(fig, { autoAlpha: 0, scale: 0.85 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.7);
       tl.to(cartoes, { x: function (i, el) { return alvoBoca(el).x; }, y: function (i, el) { return alvoBoca(el).y; }, scale: 0.06, rotation: function () { return rnd(-40, 40); }, borderRadius: "50%", opacity: 0, duration: 1.1, ease: "power3.in", stagger: 0.12 }, 0.9);
       tl.set(C, { autoAlpha: 0 }, 2.3);
-      // 2) funil: sem processo → com processo
+      // 2) funil: sem funil → com funil (o lead chega qualificado ao CRM)
       tl.set($(".co-funil__txt", F), { autoAlpha: 1 }, 1.6);
       tl.fromTo($(".co-eyebrow", F), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.6);
       montar(tl, L.f, 1.6, 0.8);
       tl.fromTo([$$(".co-funil__txt > p", F)], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 }, 2.0);
       tl.to({}, { duration: 2 }, 2.4); // a pessoa vê os leads escapando, depois chegando
-      // 3) o processo pede um time de vendas
+      // 3) o lead chega na porta do time de vendas
       desfazer(tl, L.f, 4.4, 0.7);
       tl.to($$(".co-funil__txt > p", F), { opacity: 0, y: -20, duration: 0.5 }, 4.4);
       tl.to(fig, { xPercent: -60, scale: 0.6, autoAlpha: 0, duration: 0.8, ease: "power2.in" }, 4.6);
@@ -402,7 +437,7 @@
       montar(tl, L.q, 4.95, 0.9);
       tl.fromTo($$(".co-lista", Q), { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: 0.7, stagger: 0.15, ease: "power3.out" }, 5.3);
       tl.to({}, { duration: 1 }, 6.0);
-      // 4) vira a solução: Atrair → Conduzir → Fechar
+      // 4) vira a solução: Atrair → Qualificar → Entregar
       desfazer(tl, L.q, 7.0, 0.7);
       tl.to([$(".co-eyebrow", Q), $(".co-lead", Q)], { opacity: 0, y: -24, duration: 0.5 }, 7.0);
       tl.to($$(".co-lista", Q), { opacity: 0, x: -60, duration: 0.6, stagger: 0.1, ease: "power2.in" }, 7.0);
@@ -423,7 +458,8 @@
 
     // links do menu que apontam para dentro das cenas presas
     var ALVOS = {
-      "#problema": function () { var s = cenas.abertura; return s && s.start + (s.end - s.start) * 0.3; },
+      "#video": function () { var s = cenas.abertura; return s && s.start + (s.end - s.start) * (cenas.tempos.video / (s.animation ? s.animation.duration() : 13)); },
+      "#problema": function () { var s = cenas.abertura; return s && s.start + (s.end - s.start) * (cenas.tempos.problema / (s.animation ? s.animation.duration() : 13)); },
       "#causa": function () { var s = cenas.cadeia; return s && s.start; },
       "#solucao": function () { var s = cenas.cadeia; return s && s.start + (s.end - s.start) * 0.9; }
     };
@@ -644,17 +680,37 @@
     return { abrir: abrir, fechar: fechar, ajustar: ajustar };
   })();
 
-  /* ---------- vídeo ---------- */
-  (function () {
-    var caixa = $(".co-celular"); if (!caixa) return;
-    var v = $("video", caixa), bt = $("[data-play]", caixa), contou = false;
-    bt.addEventListener("click", function () {
-      v.muted = false; v.controls = true; var p = v.play(); if (p && p.catch) p.catch(function () {});
+  /* ---------- vídeo ----------
+     Enquanto está na tela, toca sem som (prévia em loop). O botão "Assistir com som"
+     volta ao início com som; um toque no vídeo pausa e continua. Saindo da tela, pausa. */
+  w.NA_video = (function () {
+    var caixa = $("[data-celular]"); if (!caixa) return null;
+    var v = $("video", caixa), bts = $$("[data-play], [data-play-txt]"), barra = $("[data-video-barra]", caixa), txt = $(".co-celular__play-txt", caixa);
+    var comSom = false, visivel = false, contou = false;
+    function tocar() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    function naTela(on) {
+      if (on === visivel) return; visivel = on;
+      if (on) { if (v.preload !== "auto") v.preload = "auto"; if (!comSom && !reduzido) { v.muted = true; v.loop = true; tocar(); } }
+      else if (!v.paused) v.pause();
+    }
+    function comSomDoInicio() {
+      comSom = true; caixa.classList.add("com-som");
+      v.muted = false; v.loop = false; try { v.currentTime = 0; } catch (e) {} tocar();
       if (!contou) { contou = true; track("video_play", { video_name: "corretoras_1min" }); }
+    }
+    bts.forEach(function (b) { b.addEventListener("click", function () { if (!comSom) comSomDoInicio(); else if (v.paused) tocar(); else v.pause(); }); });
+    v.addEventListener("click", function () { if (!comSom) comSomDoInicio(); else if (v.paused) tocar(); else v.pause(); });
+    v.addEventListener("play", function () { caixa.classList.toggle("tocando", comSom); });
+    v.addEventListener("pause", function () { caixa.classList.remove("tocando"); if (comSom && txt) txt.textContent = "Continuar"; });
+    v.addEventListener("timeupdate", function () { if (barra && v.duration) barra.style.transform = "scaleX(" + (v.currentTime / v.duration).toFixed(4) + ")"; });
+    v.addEventListener("ended", function () {
+      track("video_complete", { video_name: "corretoras_1min" });
+      comSom = false; caixa.classList.remove("com-som", "tocando"); if (txt) txt.textContent = "Assistir de novo";
+      v.muted = true; v.loop = true; if (visivel) tocar();
     });
-    v.addEventListener("play", function () { caixa.classList.add("tocando"); });
-    v.addEventListener("pause", function () { if (!v.seeking) caixa.classList.remove("tocando"); });
-    v.addEventListener("ended", function () { caixa.classList.remove("tocando"); track("video_complete", { video_name: "corretoras_1min" }); });
+    // sem cena presa: a prévia toca quando o celular aparece na tela
+    if (!html.classList.contains("co-pin") && "IntersectionObserver" in w) new IntersectionObserver(function (es) { naTela(es[0].isIntersecting); }, { threshold: 0.4 }).observe(caixa);
+    return { naTela: naTela };
   })();
 
   /* =========================================================

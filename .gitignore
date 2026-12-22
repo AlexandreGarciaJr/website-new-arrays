@@ -17,7 +17,11 @@ api/dados/*
 
 # --- dependências e arquivos temporários ---
 node_modules/
-vendor/
+# "vendor" só na raiz (dependências do Composer/PHP, se um dia existirem).
+# A pasta assets/js/vendor/ (GSAP, ScrollTrigger, Lenis, Three.js) PRECISA ir para o GitHub:
+# sem ela, o GitHub Pages fica sem as animações e sem o 3D.
+/vendor/
+!assets/js/vendor/
 *.tmp
 *.bak
 *.swp
@@ -28,3 +32,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# --- testes (Playwright): o código dos testes vai, os resultados não ---
+testes/test-results/
+testes/playwright-report/

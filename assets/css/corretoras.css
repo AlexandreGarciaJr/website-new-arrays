@@ -169,15 +169,51 @@
 /* =========================================================
    VÍDEO
    ========================================================= */
-.co-video__grade { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
-.co-video__txt .btn { margin-top: 32px; }
-.co-celular { position: relative; justify-self: center; width: min(320px, 78vw); padding: 10px; border-radius: 42px; background: var(--bw-800); border: 2px solid rgb(255 255 255 / 0.16); box-shadow: 0 50px 100px -30px rgb(0 0 0 / 0.95), 0 0 80px -20px rgb(16 152 173 / 0.45); }
-.co-celular__video { display: block; width: 100%; height: auto; aspect-ratio: 370 / 618; object-fit: cover; border-radius: 32px; background: var(--bw-900); }
-.co-celular__play { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 0; background: var(--blue-500); cursor: pointer; box-shadow: 0 0 0 10px rgb(16 152 173 / 0.2); transition: transform 0.25s var(--ease-out), opacity 0.3s ease; }
-.co-celular__play svg { width: 30px; height: 30px; fill: var(--bw-900); margin-left: 4px; }
-.co-celular__play:hover { transform: scale(1.06); }
-.co-celular__play:focus-visible { outline: 2px solid var(--blue-200); outline-offset: 4px; }
-.co-celular.tocando .co-celular__play { opacity: 0; pointer-events: none; }
+.co-video { position: relative; }
+.co-video__grade { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-block: clamp(72px, 10vw, 120px); }
+.co-pin .co-video__grade { padding-block: 0; }
+.co-video__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
+.co-video__ouvir { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--blue-200); font: inherit; font-weight: 700; cursor: pointer; }
+.co-video__ouvir svg { width: 34px; height: 34px; padding: 9px 8px 9px 11px; border-radius: 50%; border: 1px solid rgb(64 173 189 / 0.5); fill: currentColor; transition: background 0.25s ease, color 0.25s ease; }
+.co-video__ouvir:hover svg, .co-video__ouvir:focus-visible svg { background: var(--blue-400); color: var(--bw-900); }
+.co-video__ouvir:focus-visible { outline: 2px solid var(--blue-200); outline-offset: 4px; border-radius: 8px; }
+
+/* celular: corpo de titânio, ilha, botões laterais, reflexo e brilho atrás */
+.co-celular { position: relative; justify-self: center; perspective: 1400px; }
+.co-celular__corpo {
+  --alt: min(68vh, 640px);
+  position: relative; height: var(--alt); aspect-ratio: 370 / 618; padding: calc(var(--alt) * 0.018); border-radius: calc(var(--alt) * 0.085);
+  background: linear-gradient(145deg, #5d6668 0%, #1d2324 22%, #0c0f10 50%, #262d2f 78%, #6b7476 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 0 0 3px #050707, 0 60px 120px -40px rgb(0 0 0 / 0.95), 0 0 0 1px rgb(0 0 0 / 0.6);
+  transform-style: preserve-3d; will-change: transform;
+}
+/* botões laterais */
+.co-celular__corpo::before, .co-celular__corpo::after { content: ""; position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #3a4244, #7a8385); }
+.co-celular__corpo::before { left: -3px; top: 22%; height: 14%; box-shadow: 0 calc(var(--alt) * 0.17) 0 0 #4b5456; }
+.co-celular__corpo::after { right: -3px; top: 28%; height: 18%; }
+/* brilho azul atrás do aparelho */
+.co-celular__luz { position: absolute; inset: 12% -18%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(16 152 173 / 0.55), rgb(16 152 173 / 0) 100%); filter: blur(30px); pointer-events: none; }
+.co-celular__tela { position: relative; height: 100%; overflow: hidden; border-radius: calc(var(--alt) * 0.068); background: #000; isolation: isolate; }
+.co-celular__video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.co-celular__ilha { position: absolute; top: 2.2%; left: 50%; translate: -50% 0; width: 30%; height: 4.4%; border-radius: 99px; background: #000; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); z-index: 2; }
+.co-celular__reflexo { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 28%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.06) 100%); mix-blend-mode: screen; }
+.co-celular__selo { position: absolute; left: 6%; bottom: 5.5%; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: rgb(0 0 0 / 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.co-celular__selo i { width: 7px; height: 7px; border-radius: 50%; background: #ff4d5e; box-shadow: 0 0 0 3px rgb(255 77 94 / 0.25); }
+.co-celular__mudo { position: absolute; right: 6%; top: 8%; z-index: 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgb(0 0 0 / 0.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity 0.3s ease; }
+.co-celular__mudo svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.co-celular__play { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 14px; border: 0; padding: 0; background: radial-gradient(closest-side, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 100%); color: #fff; font: inherit; cursor: pointer; transition: opacity 0.35s ease; }
+.co-celular__play-bola { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--blue-500); box-shadow: 0 14px 40px -10px rgb(16 152 173 / 0.9); transition: transform 0.3s var(--ease-out); }
+.co-celular__play-bola::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 2px solid rgb(64 173 189 / 0.6); animation: co-play-pulso 2s ease-out infinite; }
+@keyframes co-play-pulso { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.co-celular__play-bola svg { width: 30px; height: 30px; fill: var(--bw-900); margin-left: 5px; }
+.co-celular__play-txt { padding: 6px 14px; border-radius: 99px; background: rgb(0 0 0 / 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 0.875rem; font-weight: 700; }
+.co-celular__play:hover .co-celular__play-bola { transform: scale(1.07); }
+.co-celular__play:focus-visible { outline: none; }
+.co-celular__play:focus-visible .co-celular__play-bola { outline: 3px solid var(--blue-200); outline-offset: 6px; }
+.co-celular__barra { position: absolute; left: 6%; right: 6%; bottom: 2.4%; z-index: 3; height: 3px; border-radius: 3px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
+.co-celular__barra i { position: absolute; inset: 0; background: var(--blue-300); transform: scaleX(0); transform-origin: left; }
+.co-celular.tocando .co-celular__play, .co-celular.tocando .co-celular__mudo { opacity: 0; pointer-events: none; }
+.co-celular.com-som .co-celular__selo { opacity: 0; }
 
 /* =========================================================
    CASOS
@@ -287,7 +323,8 @@ html.co-travado, html.co-travado body { overflow: hidden; }
 @media (max-width: 1023px) {
   .co-hero__grade, .co-problema__grade { grid-template-columns: 1fr; }
   .co-colchete { max-width: 560px; }
-  .co-video__grade, .co-quem__grade, .co-funil__grade { grid-template-columns: 1fr; }
+  .co-quem__grade, .co-funil__grade { grid-template-columns: 1fr; }
+  .co-video__grade { grid-template-columns: minmax(0, 1fr) auto; gap: 28px; }
   .co-degraus { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 899px) {
@@ -336,10 +373,14 @@ html.co-travado, html.co-travado body { overflow: hidden; }
   .co-pin .co-etapa h3 + p { margin-top: 4px; font-size: 0.875rem; }
   .co-pin .co-etapa__tags { display: none; }
   .co-pin .co-h2--grande { font-size: clamp(1.7rem, 1rem + 3.4vw, 2.6rem); margin-top: 10px; }
+  .co-pin .co-video .co-lead { font-size: 0.9375rem; margin-top: 12px; }
+  .co-pin .co-video__acoes { margin-top: 18px; }
   .co-3d .co-degraus li { padding: 12px 14px; }
   .co-3d .co-degraus p { display: none; }
 }
 @media (max-width: 1023px) and (max-height: 760px) {
+  .co-pin .co-video .co-lead { display: none; }
+  .co-celular__corpo { --alt: min(56svh, 520px); }
   .co-pin .co-hero__sub { display: none; }
   .co-pin .co-colchete__nota { display: none; }
   .co-pin .co-cartao p { display: none; }
@@ -347,6 +388,14 @@ html.co-travado, html.co-travado body { overflow: hidden; }
 }
 @media (max-width: 639px) {
   .co-modal__moldura { display: none; }
+  /* vídeo no celular: texto curto em cima, aparelho grande embaixo */
+  .co-video__grade { grid-template-columns: 1fr; gap: 18px; justify-items: center; text-align: center; }
+  .co-video__txt { display: grid; justify-items: center; }
+  .co-video .co-lead { display: none; }
+  .co-video__acoes { justify-content: center; margin-top: 14px; }
+  .co-video__acoes .btn { display: none; }
+  .co-celular__corpo { --alt: min(58svh, 520px); }
+  .co-pin .co-video .co-h2--grande { font-size: clamp(1.45rem, 0.9rem + 3vw, 2rem); }
   .co-colchete, .co-pin .co-colchete { padding: 4px 14px; }
   .co-colchete__conteudo { padding: 18px 16px; }
   .co-colchete__cta { padding-inline: 16px; }
@@ -366,6 +415,7 @@ html.co-travado, html.co-travado body { overflow: hidden; }
 }
 /* desktop baixo (notebook 1366×650 etc.) */
 @media (min-width: 1024px) and (max-height: 760px) {
+  .co-celular__corpo { --alt: 72vh; }
   .co-pin .co-hero__titulo { font-size: clamp(2rem, 1rem + 2.8vw, 3.4rem); margin: 14px 0 16px; }
   .co-pin .co-colchete__lista li { padding: 9px 0; }
   .co-pin .co-cartao p { font-size: 0.9375rem; }
@@ -377,4 +427,5 @@ html.co-travado, html.co-travado body { overflow: hidden; }
   .js .co-hero__titulo .letra, .js .co-entra { animation: none; opacity: 1; transform: none; }
   .js [data-co] { transition: none; opacity: 1; transform: none; }
   .co-pulso, .co-hero__ver svg { animation: none; }
+  .co-celular__play-bola::before { animation: none; }
 }
