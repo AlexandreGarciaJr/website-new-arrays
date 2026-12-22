@@ -94,8 +94,11 @@
   var tituloHero = $("#co-titulo");
   var letrasHero = reduzido ? [] : partir(tituloHero), entradaHero = null;
   if (comGsap) {
-    entradaHero = gsap.from(letrasHero, { yPercent: 60, rotation: 6, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.018, delay: 0.1 });
-    gsap.from($$(".co-entra"), { y: 18, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.09, delay: 0.1 + letrasHero.length * 0.018 });
+    // A entrada anima as PALAVRAS; a rolagem anima as LETRAS (e o que está dentro dos invólucros).
+    // Elementos diferentes = uma animação nunca "congela" a outra pela metade
+    // (era o bug da letra sumindo e do título que não voltava depois de recarregar lá embaixo).
+    entradaHero = gsap.from($$(".palavra", tituloHero), { yPercent: 60, rotation: 4, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.06, delay: 0.1 });
+    gsap.from($$(".co-entra"), { y: 18, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.09, delay: 0.5 });
   } else if (!reduzido) {
     var base = 0.1 + letrasHero.length * 0.018 + 0.2;
     $$(".co-entra").forEach(function (el, k) { el.style.setProperty("--d", (base + k * 0.09).toFixed(2) + "s"); });
@@ -297,12 +300,14 @@
   // sem isso, uma letra ainda entrando quando a página termina de carregar podia ficar invisível)
   function desfazer(tl, letras, pos, dur, partida) {
     var para = { x: function () { return rnd(-140, 140); }, y: function () { return rnd(-260, -40); }, rotation: function () { return rnd(-70, 70); }, opacity: 0, filter: "blur(6px)", ease: "power2.in", duration: dur || 1, stagger: { each: 0.004, from: "random" } };
-    if (partida) { para.immediateRender = false; tl.fromTo(letras, { x: 0, y: 0, rotation: 0, yPercent: 0, opacity: 1, filter: "blur(0px)" }, para, pos); }
+    if (partida) { para.immediateRender = false; tl.fromTo(letras, { x: 0, y: 0, rotation: 0, opacity: 1, filter: "blur(0px)" }, para, pos); }
     else tl.to(letras, para, pos);
   }
   function montar(tl, letras, pos, dur) {
     tl.fromTo(letras, { x: function () { return rnd(-160, 160); }, y: function () { return rnd(40, 220); }, rotation: function () { return rnd(-60, 60); }, opacity: 0, filter: "blur(6px)" },
-      { x: 0, y: 0, rotation: 0, opacity: 1, filter: "blur(0px)", ease: "power3.out", duration: dur || 1, stagger: { each: 0.004, from: "random" }, immediateRender: false }, pos);
+      { x: 0, y: 0, rotation: 0, opacity: 1, filter: "blur(0px)", ease: "power3.out", duration: dur || 1, stagger: { each: 0.004, from: "random" }, immediateRender: true }, pos);
+    // immediateRender: as letras já nascem espalhadas e invisíveis (sem isso, o título do vídeo
+    // aparecia inteiro no meio da transição e só depois "se montava")
   }
 
   if (comGsap && w.innerHeight >= 520) {
@@ -321,7 +326,7 @@
       var letrasVideo = partir($("h2", vid));
       var vidResto = [$(".co-eyebrow", vid), $(".co-lead", vid), $(".co-video__acoes", vid)].filter(Boolean);
       var passos = $$(".co-passo", prob), letrasPassos = passos.map(function (p) { return partir($("h2", p)); });
-      var outros = [$(".co-rotulo", hero), $(".co-hero__sub", hero), $(".co-hero__ver", hero)].filter(Boolean);
+      var outros = $$("[data-hero-extra]", hero); // invólucros: a entrada anima o que está dentro
       var grafico = { p: 0 };
       function molduraEm(el, pad) { var r = rectEm(el, palco); return { x: r.x - pad, y: r.y - 6, width: r.w + pad * 2, height: r.h + 12 }; }
       function irPara(el, pad) {
